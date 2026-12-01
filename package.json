@@ -1,0 +1,11 @@
+{
+  "name": "curation-oidc-identity-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Resolves npm packages through a curated Artifactory remote using GitHub OIDC, to observe the Requester Name recorded in Curation audit events.",
+  "dependencies": {
+    "chalk": "5.3.0",
+    "lodash": "4.17.11",
+    "ms": "2.1.3"
+  }
+}

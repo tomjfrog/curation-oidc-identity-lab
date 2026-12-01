@@ -1,0 +1,43 @@
+name: npm install via OIDC
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  npm-install:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Setup JFrog CLI (OIDC)
+        id: setup-jfrog-cli
+        uses: jfrog/setup-jfrog-cli@v5
+        env:
+          JF_URL: ${{ vars.JF_URL }}
+        with:
+          oidc-provider-name: ${{ vars.OIDC_PROVIDER_NAME }}
+
+      - name: Configure npm to resolve from npm-remote
+        env:
+          JF_URL: ${{ vars.JF_URL }}
+        run: |
+          registry="${JF_URL%/}/artifactory/api/npm/npm-remote/"
+          {
+            echo "registry=${registry}"
+            echo "//${registry#https://}:_authToken=\${NPM_TOKEN}"
+          } > .npmrc
+
+      - name: npm install
+        env:
+          NPM_TOKEN: ${{ steps.setup-jfrog-cli.outputs.oidc-token }}
+        run: npm install --no-audit --no-fund
