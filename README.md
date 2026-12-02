@@ -6,7 +6,7 @@ It can. The identity mapping keeps `applied-permissions/roles` as the token scop
 
 In this lab, that mapping blocked `lodash` 4.17.11 under the `CVE-2026-4800` policy. The audit event recorded the requester as `token:tomjfrog` with email `tomj@jfrog.com`, and the block notification arrived a couple of minutes later. The token's scope was still only `applied-permissions/roles:curationidtest:Publish`. It could read `npm-remote` (shared into the project) and was denied on a repository outside the project and on the admin users API.
 
-`PROVISONING.md` has the calls that created the project, the `Publish` role, the GitHub OIDC integration, and the repository share. This page is the part to hand a customer who already has a project-scoped mapping and wants to try the email behavior.
+`PROVISONING.md` has the calls that created the project, the `Publish` role, the GitHub OIDC integration, and the repository share.
 
 ## Update an existing identity mapping
 
