@@ -27,6 +27,34 @@ jobs:
         with:
           oidc-provider-name: ${{ vars.OIDC_PROVIDER_NAME }}
 
+      - name: Show OIDC identity and token scope
+        env:
+          OIDC_USER: ${{ steps.setup-jfrog-cli.outputs.oidc-user }}
+          JF_TOKEN: ${{ steps.setup-jfrog-cli.outputs.oidc-token }}
+        run: |
+          echo "oidc-user output: ${OIDC_USER}"
+          python3 - <<'EOF'
+          import base64, json, os
+          payload = os.environ["JF_TOKEN"].split(".")[1]
+          payload += "=" * (-len(payload) % 4)
+          claims = json.loads(base64.urlsafe_b64decode(payload))
+          for key in ("sub", "scp", "aud", "iss"):
+              print(f"{key}: {claims.get(key)}")
+          EOF
+
+      - name: Probe token permissions
+        env:
+          JF_URL: ${{ vars.JF_URL }}
+          JF_TOKEN: ${{ steps.setup-jfrog-cli.outputs.oidc-token }}
+        run: |
+          probe() {
+            code=$(curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer ${JF_TOKEN}" "${JF_URL%/}$2")
+            echo "$1 -> HTTP ${code}"
+          }
+          probe "npm-remote metadata (shared with project; Publish role should allow)" "/artifactory/api/npm/npm-remote/ms"
+          probe "bazel-lab-generic-local listing (outside project; readers group allows, Publish role should not)" "/artifactory/api/storage/bazel-lab-generic-local"
+          probe "List platform users (admin only)" "/access/api/v2/users"
+
       - name: Configure npm to resolve from npm-remote
         env:
           JF_URL: ${{ vars.JF_URL }}
